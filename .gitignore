@@ -1,5 +1,6 @@
 ﻿# Secretos
 .env
+node_modules/
 *.local.properties
 
 # IDEs
