@@ -17,9 +17,21 @@
         <span class="champion-missing">?</span>
       }
     </div>
-    <div class="unit-items">
+      <div class="unit-items">
       @for (item of u.items; track $index) {
-        <app-sprite [icon]="item.icon" [size]="20" [label]="item.name" />
+        @if (item.icon) {
+          <img
+            class="item-img"
+            [src]="'/tft/items/' + item.icon"
+            [alt]="item.name"
+            [title]="item.name"
+            width="20"
+            height="20"
+            loading="lazy"
+          />
+        } @else {
+          <app-sprite [icon]="item.sprite" [size]="20" [label]="item.name" />
+        }
       }
     </div>
   </div>

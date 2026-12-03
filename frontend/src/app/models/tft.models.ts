@@ -22,7 +22,8 @@ export interface SpriteRef {
 export interface Item {
   id: string;
   name: string;
-  icon: SpriteRef | null;
+  icon: string | null;
+  sprite: SpriteRef | null;
 }
 
 export interface Trait {
