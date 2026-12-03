@@ -44,8 +44,6 @@ export interface Unit {
 export interface Participant {
   placement: number;
   level: number;
-  goldLeft: number;
-  lastRound: number;
   you: boolean;
   gameName: string | null;
   tagLine: string | null;
