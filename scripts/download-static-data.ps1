@@ -18,7 +18,6 @@ foreach ($name in "champion", "item", "trait") {
 
 Write-Host "Downloading sprite sheets..."
 $sheets = @()
-foreach ($n in 9..11) { $sheets += "tft-champion$n.png" }
 foreach ($n in 34..39) { $sheets += "tft-item$n.png" }
 foreach ($sheet in $sheets) {
     Invoke-WebRequest "$base/img/sprite/$sheet" -OutFile (Join-Path $spritesDir $sheet)
