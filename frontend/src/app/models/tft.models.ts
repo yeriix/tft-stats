@@ -37,7 +37,7 @@ export interface Unit {
   name: string;
   cost: number;
   tier: number;
-  icon: SpriteRef | null;
+  icon: string | null;
   items: Item[];
 }
 

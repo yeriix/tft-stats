@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { Unit } from '../../models/tft.models';
 import { stars } from '../../utils/format';
 import { Sprite } from '../sprite/sprite';
@@ -11,5 +11,6 @@ import { Sprite } from '../sprite/sprite';
 })
 export class UnitTile {
   unit = input.required<Unit>();
+  imageFailed = signal(false);
   readonly stars = stars;
 }
