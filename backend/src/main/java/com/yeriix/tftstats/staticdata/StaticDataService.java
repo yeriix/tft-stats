@@ -2,18 +2,21 @@ package com.yeriix.tftstats.staticdata;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-/** Loads champion, item and trait metadata (names, costs, icons) once at startup. */
+/** Loads champion, item and trait metadata (names, costs, icons) of every set at startup. */
 @Service
 public class StaticDataService {
 
@@ -25,9 +28,9 @@ public class StaticDataService {
 
     public StaticDataService() {
         JsonMapper mapper = JsonMapper.builder().build();
-        this.champions = load(mapper, "static-data/champion.json");
-        this.items = load(mapper, "static-data/item.json");
-        this.traits = load(mapper, "static-data/trait.json");
+        this.champions = load(mapper, "champion.json");
+        this.items = load(mapper, "item.json");
+        this.traits = load(mapper, "trait.json");
         log.info("Static data loaded: {} champions, {} items, {} traits",
                 champions.size(), items.size(), traits.size());
     }
@@ -58,14 +61,31 @@ public class StaticDataService {
         return id == null ? "" : id.toLowerCase(Locale.ROOT);
     }
 
-    private static Map<String, StaticDataFile.Entry> load(JsonMapper mapper, String path) {
-        try (InputStream in = new ClassPathResource(path).getInputStream()) {
-            StaticDataFile file = mapper.readValue(in, StaticDataFile.class);
+    /** Reads static-data/set18/<file>, static-data/set19/<file>... The newest set wins on duplicated ids. */
+    private static Map<String, StaticDataFile.Entry> load(JsonMapper mapper, String fileName) {
+        try {
+            Resource[] resources = new PathMatchingResourcePatternResolver()
+                    .getResources("classpath*:static-data/set*/" + fileName);
+            if (resources.length == 0) {
+                throw new IllegalStateException(
+                        "No static data found for " + fileName + ". Run scripts/update-static-data.mjs");
+            }
+            Arrays.sort(resources, Comparator.comparing(StaticDataService::describe).reversed());
+
             Map<String, StaticDataFile.Entry> byId = new HashMap<>();
-            file.data().values().forEach(entry -> byId.putIfAbsent(key(entry.id()), entry));
+            for (Resource resource : resources) {
+                try (InputStream in = resource.getInputStream()) {
+                    StaticDataFile file = mapper.readValue(in, StaticDataFile.class);
+                    file.data().values().forEach(entry -> byId.putIfAbsent(key(entry.id()), entry));
+                }
+            }
             return byId;
         } catch (IOException e) {
-            throw new IllegalStateException("Could not load static data file " + path, e);
+            throw new IllegalStateException("Could not load static data " + fileName, e);
         }
+    }
+
+    private static String describe(Resource resource) {
+        return resource.getDescription();
     }
 }

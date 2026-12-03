@@ -1,4 +1,4 @@
 package com.yeriix.tftstats.dto;
 
-public record ItemDto(String id, String name, SpriteDto icon) {
+public record ItemDto(String id, String name, String icon, SpriteDto sprite) {
 }

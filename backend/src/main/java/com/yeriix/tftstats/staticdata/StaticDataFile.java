@@ -12,6 +12,6 @@ public record StaticDataFile(Map<String, Entry> data) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Image(String full, String sprite, int x, int y, int w, int h) {
+    public record Image(String full, String icon, String sprite, Integer x, Integer y, Integer w, Integer h) {
     }
 }

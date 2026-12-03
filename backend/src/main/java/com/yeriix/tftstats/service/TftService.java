@@ -199,10 +199,16 @@ public class TftService {
         Optional<StaticDataFile.Entry> item = staticData.item(itemId);
         warnIfUnknown(item, "item", itemId);
 
+        // Old sets describe items as a sprite tile, newer ones as an individual image file
+        Optional<StaticDataFile.Image> sprite = item
+                .map(StaticDataFile.Entry::image)
+                .filter(image -> image.sprite() != null);
+
         return new ItemDto(
                 itemId,
                 item.map(StaticDataFile.Entry::name).orElseGet(() -> StaticDataService.fallbackName(itemId)),
-                item.map(StaticDataFile.Entry::image).map(TftService::toSprite).orElse(null));
+                item.isPresent() && sprite.isEmpty() ? item.get().id() + ".webp" : null,
+                sprite.map(TftService::toSprite).orElse(null));
     }
 
     private TraitDto toTrait(RiotMatch.Trait t) {
