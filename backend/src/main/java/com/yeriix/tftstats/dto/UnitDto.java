@@ -7,6 +7,6 @@ public record UnitDto(
         String name,
         int cost,
         int tier,
-        SpriteDto icon,
+        String icon,
         List<ItemDto> items) {
 }

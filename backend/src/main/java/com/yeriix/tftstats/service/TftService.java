@@ -191,7 +191,7 @@ public class TftService {
                         .orElseGet(() -> StaticDataService.fallbackName(u.characterId())),
                 champion.map(StaticDataFile.Entry::cost).orElse(0),
                 u.tier(),
-                champion.map(StaticDataFile.Entry::image).map(TftService::toSprite).orElse(null),
+                champion.map(entry -> entry.id() + ".webp").orElse(null),
                 nullSafe(u.itemNames()).stream().map(this::toItem).toList());
     }
 
