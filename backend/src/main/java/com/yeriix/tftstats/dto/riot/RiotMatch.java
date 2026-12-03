@@ -28,8 +28,6 @@ public record RiotMatch(Metadata metadata, Info info) {
             String riotIdTagline,
             int placement,
             int level,
-            @JsonProperty("gold_left") int goldLeft,
-            @JsonProperty("last_round") int lastRound,
             List<Trait> traits,
             List<Unit> units) {
     }

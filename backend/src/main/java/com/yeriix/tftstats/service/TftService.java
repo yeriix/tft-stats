@@ -174,8 +174,6 @@ public class TftService {
                 return new ParticipantDto(
                 p.placement(),
                 p.level(),
-                p.goldLeft(),
-                p.lastRound(),
                 puuid.equals(p.puuid()),
                 blankToNull(p.riotIdGameName()),
                 blankToNull(p.riotIdTagline()),
