@@ -60,3 +60,13 @@ export function regaliaUrl(tier: string | null | undefined): string {
     : 'Provisional';
   return `/tft/regalia/TFT_Regalia_${name}.png`;
 }
+
+export function dotClass(placement: number): string {
+  if (placement === 1) return 'dot-1';
+  return placement <= 4 ? 'dot-top4' : 'dot-bottom4';
+}
+
+export function stripeClass(placement: number): string {
+  if (placement === 1) return 'stripe-1';
+  return placement <= 4 ? 'stripe-top4' : 'stripe-bottom4';
+}

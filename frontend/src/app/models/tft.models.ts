@@ -59,8 +59,26 @@ export interface PlayerProfile {
   summonerLevel: number;
 }
 
+export interface Usage {
+  name: string;
+  icon: string | null;
+  cost: number;
+  games: number;
+  averagePlacement: number;
+  top4Rate: number;
+}
+
+export interface Insights {
+  distribution: number[];
+  recentForm: number[];
+  trend: number[];
+  topUnits: Usage[];
+  topTraits: Usage[];
+}
+
 export interface MatchPage {
   stats: Stats;
+  insights: Insights;
   matches: MatchSummary[];
   hasMore: boolean;
 }
