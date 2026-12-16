@@ -1,7 +1,9 @@
 <button class="link" (click)="goBack()">&larr; Back to profile</button>
 
 @if (loading()) {
-  <div class="state">Loading match...</div>
+  @for (i of [1, 2, 3]; track i) {
+    <div class="skeleton skeleton-row"></div>
+  }
 }
 
 @if (error()) {
