@@ -1,5 +1,13 @@
 <header class="topbar">
-  <a routerLink="/" class="brand">TFT <span>Stats</span></a>
+  <div class="topbar-inner">
+    <a routerLink="/" class="brand">
+      <span class="brand-mark">T</span>
+      <span class="brand-name">TFT <span>Stats</span></span>
+    </a>
+    @if (!isHome()) {
+      <app-search-box class="topbar-search" [compact]="true" />
+    }
+  </div>
 </header>
 
 <main class="container">

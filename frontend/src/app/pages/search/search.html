@@ -1,18 +1,5 @@
 <section class="hero">
-  <h1>TFT Stats</h1>
-  <p class="muted">Look up any Teamfight Tactics player: rank, top 4 rate and match history.</p>
-
-  <form class="search-form" (ngSubmit)="search()">
-    <input
-      name="riotId"
-      [(ngModel)]="riotId"
-      placeholder="Riot ID (e.g. Name#EUW)"
-      autocomplete="off"
-    />
-    <button type="submit" [disabled]="!riotId.trim()">Search</button>
-  </form>
-
-  @if (error()) {
-    <p class="hint state error">{{ error() }}</p>
-  }
+  <h1>Track your <span class="gradient-text">TFT</span> climb</h1>
+  <p class="muted">Rank, top 4 rate and full match history for any Teamfight Tactics player.</p>
+  <app-search-box />
 </section>
