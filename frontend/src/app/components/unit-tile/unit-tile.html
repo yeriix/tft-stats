@@ -17,7 +17,7 @@
         <span class="champion-missing">?</span>
       }
     </div>
-      <div class="unit-items">
+          <div class="unit-items">
       @for (item of u.items; track $index) {
         @if (item.icon) {
           <img
@@ -30,7 +30,7 @@
             loading="lazy"
           />
         } @else {
-          <app-sprite [icon]="item.sprite" [size]="20" [label]="item.name" />
+          <span class="item-missing" [title]="item.name">?</span>
         }
       }
     </div>

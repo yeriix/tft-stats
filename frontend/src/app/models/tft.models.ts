@@ -11,19 +11,10 @@ export interface Stats {
   winRate: number;
 }
 
-export interface SpriteRef {
-  sprite: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
 export interface Item {
   id: string;
   name: string;
   icon: string | null;
-  sprite: SpriteRef | null;
 }
 
 export interface Trait {
