@@ -90,7 +90,11 @@ public class TftService {
                 .flatMap(Optional::stream)
                 .toList();
 
-        return new MatchPageDto(computeStats(matches), matches, riotHasMore && safePage < MAX_PAGE);
+        return new MatchPageDto(
+                computeStats(matches),
+                InsightsCalculator.compute(matches),
+                matches,
+                riotHasMore && safePage < MAX_PAGE);
     }
 
     public MatchDetailDto getMatchDetail(String matchId, String puuid) {
