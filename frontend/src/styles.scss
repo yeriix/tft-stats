@@ -283,3 +283,66 @@ app-search-box { display: block; }
   .match-meta { flex: 1; min-width: 0; }
   .match-body { flex-basis: 100%; min-width: 0; }
 }
+
+/* ---------- Player page layout ---------- */
+.player-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
+.sidebar, .main-column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sidebar .card, .main-column .card { margin-bottom: 0; }
+.sidebar .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 0; }
+.main-column .section-title { margin: 8px 0 0; }
+.match-list { display: flex; flex-direction: column; gap: 10px; }
+.match-list .match-row, .match-list .skeleton-row { margin-bottom: 0; }
+.card-title { margin: 0 0 12px; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+.profile-card { display: flex; flex-direction: column; gap: 18px; }
+.profile-card h1 { font-size: 1.35rem; font-weight: 700; overflow-wrap: anywhere; }
+.profile-card .rank-badge { min-width: 0; }
+
+/* Match stripe by placement */
+.match-row { border-left: 4px solid var(--border-strong); }
+.stripe-1 { border-left-color: var(--gold); }
+.stripe-top4 { border-left-color: var(--green); }
+.stripe-bottom4 { border-left-color: var(--red); }
+
+/* Recent form */
+.form-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.form-chip { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Placement distribution */
+.dist-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 84px; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 0.82rem; }
+.dist-label { font-weight: 600; color: var(--text-2); }
+.dist-track { height: 10px; overflow: hidden; border-radius: 999px; background: var(--surface-2); }
+.dist-fill { min-width: 2px; height: 100%; border-radius: 999px; }
+.dist-fill.place-1 { background: var(--gold); }
+.dist-fill.place-top4 { background: var(--green); }
+.dist-fill.place-bottom4 { background: var(--red); }
+.dist-value { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Placement trend */
+.trend-chart { display: block; width: 100%; height: auto; }
+.trend-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.trend-guide { stroke: var(--border-strong); stroke-dasharray: 4 4; }
+.trend-avg { stroke: var(--accent-2); stroke-dasharray: 2 5; opacity: 0.7; }
+.dot-1 { fill: var(--gold); }
+.dot-top4 { fill: var(--green); }
+.dot-bottom4 { fill: var(--red); }
+.trend-caption { margin: 8px 0 0; font-size: 0.78rem; }
+
+/* Most played */
+.usage-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.usage-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto auto; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); }
+.usage-row:first-of-type { border-top: 0; }
+.usage-icon { width: 40px; height: 40px; padding: 2px; border: 2px solid var(--border-strong); border-radius: 10px; }
+.usage-icon img { display: block; width: 100%; height: 100%; border-radius: 6px; object-fit: cover; }
+.usage-icon.trait { display: grid; place-items: center; background: var(--surface-2); }
+.usage-icon.trait img { width: 24px; height: 24px; }
+.usage-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.usage-stat { display: flex; flex-direction: column; align-items: flex-end; min-width: 38px; font-size: 0.7rem; color: var(--muted); }
+.usage-stat strong { font-size: 0.9rem; color: var(--text); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 960px) {
+  .player-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .usage-grid { grid-template-columns: minmax(0, 1fr); }
+}
