@@ -10,8 +10,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @Service
 public class MatchStore {
@@ -29,6 +33,8 @@ public class MatchStore {
         return matchRepository.existsById(matchId);
     }
 
+    private static final String BOT_PUUID = "BOT";
+
     @Transactional
     public RiotMatch save(String rawJson) {
         RiotMatch match = parse(rawJson);
@@ -44,12 +50,20 @@ public class MatchStore {
                     (int) Math.round(info.gameLength()),
                     rawJson));
 
-            List<MatchParticipantEntity> participants = info.participants().stream()
-                    .map(p -> new MatchParticipantEntity(matchId, p.puuid(), p.placement()))
-                    .toList();
-            participantRepository.saveAll(participants);
+            // Bots all share the puuid "BOT", which would break the unique (match, puuid) index
+            Map<String, MatchParticipantEntity> players = new LinkedHashMap<>();
+            for (RiotMatch.Participant p : info.participants()) {
+                if (isRealPlayer(p.puuid())) {
+                    players.putIfAbsent(p.puuid(), new MatchParticipantEntity(matchId, p.puuid(), p.placement()));
+                }
+            }
+            participantRepository.saveAll(players.values());
         }
         return match;
+    }
+
+    private static boolean isRealPlayer(String puuid) {
+        return puuid != null && !puuid.isBlank() && !BOT_PUUID.equals(puuid);
     }
 
     @Transactional(readOnly = true)
