@@ -9,7 +9,6 @@ import com.yeriix.tftstats.dto.MatchSummaryDto;
 import com.yeriix.tftstats.dto.ParticipantDto;
 import com.yeriix.tftstats.dto.PlayerProfileDto;
 import com.yeriix.tftstats.dto.RankDto;
-import com.yeriix.tftstats.dto.SpriteDto;
 import com.yeriix.tftstats.dto.StatsDto;
 import com.yeriix.tftstats.dto.TraitDto;
 import com.yeriix.tftstats.dto.UnitDto;
@@ -39,7 +38,7 @@ public class TftService {
     private static final int MAX_MATCHES_SHOWN = (MAX_PAGE + 1) * PAGE_SIZE;
     private static final String RANKED_QUEUE = "RANKED_TFT";
     private static final String DOUBLE_UP = "Double Up";
-
+    private static final Set<String> COUNTED_MODES = Set.of("Ranked", "Normal", "Hyper Roll");
     private final RiotClient riotClient;
     private final MatchStore matchStore;
     private final StaticDataService staticData;
@@ -175,8 +174,8 @@ public class TftService {
                 p.placement(),
                 p.level(),
                 puuid.equals(p.puuid()),
-                blankToNull(p.riotIdGameName()),
-                blankToNull(p.riotIdTagline()),
+                displayName(p),
+                displayTag(p),
                 traits,
                 units);
     }
@@ -199,16 +198,10 @@ public class TftService {
         Optional<StaticDataFile.Entry> item = staticData.item(itemId);
         warnIfUnknown(item, "item", itemId);
 
-        // Old sets describe items as a sprite tile, newer ones as an individual image file
-        Optional<StaticDataFile.Image> sprite = item
-                .map(StaticDataFile.Entry::image)
-                .filter(image -> image.sprite() != null);
-
         return new ItemDto(
                 itemId,
                 item.map(StaticDataFile.Entry::name).orElseGet(() -> StaticDataService.fallbackName(itemId)),
-                item.isPresent() && sprite.isEmpty() ? item.get().id() + ".webp" : null,
-                sprite.map(TftService::toSprite).orElse(null));
+                item.map(entry -> entry.id() + ".webp").orElse(null));
     }
 
     private TraitDto toTrait(RiotMatch.Trait t) {
@@ -222,10 +215,6 @@ public class TftService {
                 trait.map(StaticDataFile.Entry::image).map(StaticDataFile.Image::full).orElse(null));
     }
 
-    private static SpriteDto toSprite(StaticDataFile.Image image) {
-        return new SpriteDto(image.sprite(), image.x(), image.y(), image.w(), image.h());
-    }
-
     private void warnIfUnknown(Optional<?> found, String kind, String id) {
         if (found.isEmpty() && unknownIds.add(kind + ":" + id)) {
             log.warn("No static data found for {} '{}'", kind, id);
@@ -235,7 +224,7 @@ public class TftService {
     private StatsDto computeStats(List<MatchSummaryDto> matches) {
         // Double Up placements go from 1 to 4, so they would distort the stats
         List<Integer> placements = matches.stream()
-                .filter(m -> !DOUBLE_UP.equals(m.queue()))
+                .filter(m -> COUNTED_MODES.contains(m.queue()))
                 .map(m -> m.player().placement())
                 .toList();
 
@@ -271,5 +260,13 @@ public class TftService {
 
     private static String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value;
+    }
+
+    private static String displayName(RiotMatch.Participant p) {
+        return "BOT".equals(p.puuid()) ? "Bot" : blankToNull(p.riotIdGameName());
+    }
+
+    private static String displayTag(RiotMatch.Participant p) {
+        return "BOT".equals(p.puuid()) ? null : blankToNull(p.riotIdTagline());
     }
 }

@@ -24,7 +24,7 @@
               {{ p.gameName }} <span class="muted">#{{ p.tagLine }}</span>
             </a>
           } @else {
-            <strong class="muted">Hidden player</strong>
+            <strong class="muted">{{ p.gameName ?? 'Hidden player' }}</strong>
           }
           @if (p.you) {
             <span class="you-badge">You</span>
