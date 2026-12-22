@@ -1,8 +1,9 @@
 # TFT Stats
 Stats platform for Teamfight Tactics built on the official Riot Games API.
 
-![Profile](docs/profile.png)
-![Match detail](docs/match.png)
+![Home](docs/home.png)
+![Profile](docs/profiles.png)
+![Match detail](docs/matches.png)
 
 ## Features
 - Search any player by Riot ID
