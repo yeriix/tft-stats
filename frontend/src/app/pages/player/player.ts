@@ -4,6 +4,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { UnitTile } from '../../components/unit-tile/unit-tile';
 import { GameMode, Insights, MatchSummary, PlayerProfile, Stats } from '../../models/tft.models';
 import { TftService } from '../../services/tft.services';
+import { Title } from '@angular/platform-browser';
+import { RecentSearchesService } from '../../services/recent-searches.service';
 import {
   dotClass,
   placementClass,
@@ -23,6 +25,8 @@ import {
 export class Player {
   private route = inject(ActivatedRoute);
   private tftService = inject(TftService);
+  private title = inject(Title);
+  private recent = inject(RecentSearchesService);
 
   readonly modes: { value: GameMode; label: string }[] = [
     { value: 'all', label: 'All' },
@@ -126,9 +130,17 @@ export class Player {
     this.iconFailed.set(false);
 
     this.tftService.getProfile(gameName, tagLine).subscribe({
-      next: (profile) => {
+        next: (profile) => {
         this.profile.set(profile);
         this.loading.set(false);
+        this.title.setTitle(`${profile.gameName}#${profile.tagLine} - TFT Stats`);
+        this.recent.add({
+          gameName: profile.gameName,
+          tagLine: profile.tagLine,
+          profileIconUrl: profile.profileIconUrl,
+          tier: profile.ranked?.tier ?? null,
+          division: profile.ranked?.division ?? null,
+        });
         this.loadMatches();
       },
       error: (err) => {
