@@ -21,6 +21,7 @@ Stats platform for Teamfight Tactics built on the official Riot Games API.
 - Backend: Java, Spring Boot, Spring Data JPA, Flyway
 - Frontend: Angular
 - Database: MySQL (Docker Compose)
+- Frontend: Angular with a custom SCSS design system and the Inter font
 
 ## How to run
 1. Requirements: JDK 21+, Node.js, Angular CLI and Docker Desktop
