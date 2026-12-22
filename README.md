@@ -30,7 +30,8 @@ Stats platform for Teamfight Tactics built on the official Riot Games API.
 5. Start the frontend: `cd frontend`, `npm install` and `ng serve`
 6. Open http://localhost:4200
 
-Icons and static data are included in the repository. To refresh them for a new set, run `scripts/download-static-data.ps1`.
+
+Icons and static data for the current set and the previous one are included in the repository. To update them for a new set, add the new set to `SETS` in `scripts/update-static-data.mjs` (and remove the oldest one), then run `cd scripts`, `npm install` and `node update-static-data.mjs`.
 
 ## Configuration
 

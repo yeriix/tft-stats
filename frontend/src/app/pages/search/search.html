@@ -1,18 +1,57 @@
 <section class="hero">
-  <h1>TFT Stats</h1>
-  <p class="muted">Look up any Teamfight Tactics player: rank, top 4 rate and match history.</p>
+  <h1>Track your <span class="gradient-text">TFT</span> climb</h1>
+  <p class="muted">Rank, top 4 rate and full match history for any Teamfight Tactics player.</p>
+  <app-search-box />
+</section>
 
-  <form class="search-form" (ngSubmit)="search()">
-    <input
-      name="riotId"
-      [(ngModel)]="riotId"
-      placeholder="Riot ID (e.g. Name#EUW)"
-      autocomplete="off"
-    />
-    <button type="submit" [disabled]="!riotId.trim()">Search</button>
-  </form>
+@if (recent.items().length > 0) {
+  <section class="recent">
+    <div class="recent-header">
+      <h2 class="card-title">Recent searches</h2>
+      <button type="button" class="link" (click)="recent.clear()">Clear</button>
+    </div>
+    <div class="recent-grid">
+      @for (item of recent.items(); track item.gameName + '#' + item.tagLine) {
+        <div class="recent-card">
+          <a class="recent-link" [routerLink]="['/player', item.gameName, item.tagLine]">
+            @if (item.profileIconUrl) {
+              <img class="recent-icon" [src]="item.profileIconUrl" alt="" width="40" height="40" loading="lazy" />
+            } @else {
+              <span class="recent-icon recent-icon-empty">{{ item.gameName.charAt(0).toUpperCase() }}</span>
+            }
+            <span class="recent-info">
+              <span class="recent-name">{{ item.gameName }} <span class="muted">#{{ item.tagLine }}</span></span>
+              <span class="recent-rank" [class]="item.tier ? tierClass(item.tier) : ''">
+                <img [src]="regaliaUrl(item.tier)" alt="" width="20" height="20" />
+                {{ rankText(item) }}
+              </span>
+            </span>
+          </a>
+          <button
+            type="button"
+            class="recent-remove"
+            aria-label="Remove from recent searches"
+            (click)="recent.remove(item)"
+          >
+            &times;
+          </button>
+        </div>
+      }
+    </div>
+  </section>
+}
 
-  @if (error()) {
-    <p class="hint state error">{{ error() }}</p>
-  }
+<section class="features">
+  <div class="feature">
+    <h3>Rank and stats</h3>
+    <p class="muted">Tier, LP, average placement and top 4 rate at a glance.</p>
+  </div>
+  <div class="feature">
+    <h3>Placement insights</h3>
+    <p class="muted">Placement distribution, recent form and your most played units and traits.</p>
+  </div>
+  <div class="feature">
+    <h3>Full match details</h3>
+    <p class="muted">Every board of the lobby with champions, stars, items and traits.</p>
+  </div>
 </section>

@@ -1,33 +1,23 @@
-import { Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { SearchBox } from '../../components/search-box/search-box';
+import { RecentSearch, RecentSearchesService } from '../../services/recent-searches.service';
+import { rankLabel, regaliaUrl, tierClass } from '../../utils/format';
 
 @Component({
   selector: 'app-search',
-  imports: [FormsModule],
+  imports: [SearchBox, RouterLink],
   templateUrl: './search.html',
   styleUrl: './search.scss',
 })
 export class Search {
-  private router = inject(Router);
+  readonly recent = inject(RecentSearchesService);
+  readonly regaliaUrl = regaliaUrl;
+  readonly tierClass = tierClass;
 
-  riotId = '';
-  error = signal('');
-
-  search() {
-    const value = this.riotId.trim();
-    const hash = value.lastIndexOf('#');
-
-    if (hash < 1 || hash === value.length - 1) {
-      this.error.set('Enter a Riot ID like Name#TAG');
-      return;
-    }
-
-    this.error.set('');
-    this.router.navigate([
-      '/player',
-      value.slice(0, hash).trim(),
-      value.slice(hash + 1).trim(),
-    ]);
+  rankText(item: RecentSearch): string {
+    return item.tier
+      ? rankLabel({ tier: item.tier, division: item.division ?? '', leaguePoints: 0 })
+      : 'Unranked';
   }
 }

@@ -1,7 +1,12 @@
-<button class="link" (click)="goBack()">&larr; Back to profile</button>
+<div class="detail-nav">
+  <button type="button" class="back-link" (click)="goBack()">&larr; Back</button>
+</div>
 
 @if (loading()) {
-  <div class="state">Loading match...</div>
+  <div class="skeleton skeleton-header"></div>
+  @for (i of [1, 2, 3, 4]; track i) {
+    <div class="skeleton skeleton-row"></div>
+  }
 }
 
 @if (error()) {
@@ -9,52 +14,76 @@
 }
 
 @if (match(); as m) {
-  <section class="card">
-    <h1>{{ m.queue }} <span class="muted">· Set {{ m.setNumber }}</span></h1>
-    <p class="muted">{{ formatDate(m.gameDatetime) }} · Duration {{ formatDuration(m.gameLengthSeconds) }}</p>
-  </section>
+  <section class="card detail-header">
+    <div>
+      <h1 class="detail-title">{{ m.queue }}</h1>
+      <div class="detail-meta">
+        <span class="meta-chip">Set {{ m.setNumber }}</span>
+        <span class="meta-chip">{{ formatDuration(m.gameLengthSeconds) }}</span>
+        <span class="meta-chip">{{ timeAgo(m.gameDatetime) }}</span>
+      </div>
+      <p class="muted detail-date">{{ formatDate(m.gameDatetime) }}</p>
+    </div>
 
-  @for (p of m.participants; track $index) {
-    <section class="card participant" [class.you]="p.you">
-      <div class="participant-head">
-        <div class="placement" [class]="placementClass(p.placement)">#{{ p.placement }}</div>
+    @if (me(); as you) {
+      <div class="detail-result">
+        <div class="placement" [class]="placementClass(you.placement)">#{{ you.placement }}</div>
         <div>
-          @if (p.gameName && p.tagLine) {
-            <a class="player-link" [routerLink]="['/player', p.gameName, p.tagLine]">
-              {{ p.gameName }} <span class="muted">#{{ p.tagLine }}</span>
-            </a>
-          } @else {
-            <strong class="muted">Hidden player</strong>
-          }
-          @if (p.you) {
-            <span class="you-badge">You</span>
-          }
-          <div class="participant-stats">
-            <span>Level <strong>{{ p.level }}</strong></span>
-            <span>Gold left <strong>{{ p.goldLeft }}</strong></span>
-            <span>Last round <strong>{{ p.lastRound }}</strong></span>
-          </div>
+          <strong>{{ you.gameName ?? 'You' }}</strong>
+          <button type="button" class="link" (click)="scrollToYou()">Jump to your board</button>
         </div>
       </div>
+    }
+  </section>
 
-            <h4>Traits</h4>
-      <div class="chips">
-        @for (t of p.traits; track t.name) {
-          <span class="trait-chip" [class]="'style-' + t.style">
-            @if (t.icon) {
-              <img [src]="'/tft/traits/' + t.icon" [alt]="t.name" width="20" height="20" />
+  <div class="standings">
+    @for (p of m.participants; track $index) {
+      @if ($index === 4 && m.queue !== 'Double Up') {
+        <div class="cutoff"><span>Bottom 4</span></div>
+      }
+
+      <section
+        class="standing"
+        [class]="stripeClass(p.placement)"
+        [class.you]="p.you"
+        [attr.id]="p.you ? 'you-row' : null"
+      >
+        <div class="standing-info">
+          <div class="placement" [class]="placementClass(p.placement)">#{{ p.placement }}</div>
+          <div class="standing-who">
+            <div class="standing-name">
+              @if (p.gameName && p.tagLine) {
+                <a class="player-link" [routerLink]="['/player', p.gameName, p.tagLine]">{{ p.gameName }}</a>
+                <span class="muted standing-tag">#{{ p.tagLine }}</span>
+              } @else {
+                <strong class="muted">{{ p.gameName ?? 'Hidden player' }}</strong>
+              }
+              @if (p.you) {
+                <span class="you-badge">You</span>
+              }
+            </div>
+            <div class="standing-level muted">Level {{ p.level }}</div>
+          </div>
+        </div>
+
+        <div class="standing-board">
+          <div class="chips">
+            @for (t of p.traits; track t.name) {
+              <span class="trait-chip" [class]="'style-' + t.style">
+                @if (t.icon) {
+                  <img [src]="'/tft/traits/' + t.icon" [alt]="t.name" width="20" height="20" />
+                }
+                {{ t.name }} {{ t.numUnits }}
+              </span>
             }
-            {{ t.name }} {{ t.numUnits }}
-          </span>
-        }
-      </div>
-
-      <h4>Units</h4>
-      <div class="units-row">
-        @for (u of p.units; track $index) {
-          <app-unit-tile [unit]="u" />
-        }
-      </div>
+          </div>
+          <div class="units-row">
+            @for (u of p.units; track $index) {
+              <app-unit-tile [unit]="u" />
+            }
+          </div>
+        </div>
       </section>
-  }
+    }
+  </div>
 }

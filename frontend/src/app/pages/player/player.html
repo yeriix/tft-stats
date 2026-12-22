@@ -1,5 +1,27 @@
 @if (loading()) {
-  <div class="state">Loading player...</div>
+  <div class="player-layout">
+    <aside class="sidebar">
+      <div class="card skeleton-card">
+        <div class="skeleton skeleton-circle"></div>
+        <div class="skeleton-lines">
+          <div class="skeleton skeleton-line w-40"></div>
+          <div class="skeleton skeleton-line w-20"></div>
+        </div>
+      </div>
+      <div class="stats-grid">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="skeleton skeleton-stat"></div>
+        }
+      </div>
+    </aside>
+    <section class="main-column">
+      <div class="match-list">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="skeleton skeleton-row"></div>
+        }
+      </div>
+    </section>
+  </div>
 }
 
 @if (error()) {
@@ -10,125 +32,235 @@
 }
 
 @if (profile(); as p) {
-    <section class="card profile-header">
-    <div class="profile-identity">
-      @if (p.profileIconUrl && !iconFailed()) {
-        <div class="profile-icon">
-          <img
-            [src]="p.profileIconUrl"
-            alt="Summoner icon"
-            width="72"
-            height="72"
-            (error)="iconFailed.set(true)"
-          />
-          <span class="profile-level">{{ p.summonerLevel }}</span>
+  <div class="player-layout">
+    <aside class="sidebar">
+      <section class="card profile-card">
+        <div class="profile-identity">
+          @if (p.profileIconUrl && !iconFailed()) {
+            <div class="profile-icon">
+              <img
+                [src]="p.profileIconUrl"
+                alt="Summoner icon"
+                width="72"
+                height="72"
+                (error)="iconFailed.set(true)"
+              />
+              <span class="profile-level">{{ p.summonerLevel }}</span>
+            </div>
+          }
+          <div class="profile-name">
+            <h1>{{ p.gameName }}</h1>
+            <span class="muted">#{{ p.tagLine }}</span>
+          </div>
+        </div>
+
+        @if (p.ranked; as r) {
+          <div class="rank-badge" [class]="tierClass(r.tier)">
+            <img class="rank-emblem" [src]="regaliaUrl(r.tier)" alt="" width="56" height="56" />
+            <div>
+              <div class="rank-name">{{ rankLabel(r) }}</div>
+              <div class="rank-lp">{{ r.leaguePoints }} LP</div>
+            </div>
+          </div>
+        } @else {
+          <div class="rank-badge">
+            <img class="rank-emblem" [src]="regaliaUrl(null)" alt="" width="56" height="56" />
+            <div>
+              <div class="rank-name">Unranked</div>
+              <div class="rank-lp">No ranked TFT data</div>
+            </div>
+          </div>
+        }
+      </section>
+
+      @if (stats(); as s) {
+        @if (s.gamesAnalyzed > 0) {
+          <div class="stats-grid">
+            <div class="stat">
+              <div class="value">{{ s.averagePlacement }}</div>
+              <div class="label">Avg placement</div>
+            </div>
+            <div class="stat">
+              <div class="value">{{ s.top4Rate }}%</div>
+              <div class="label">Top 4 rate</div>
+            </div>
+            <div class="stat">
+              <div class="value">{{ s.winRate }}%</div>
+              <div class="label">1st place</div>
+            </div>
+            <div class="stat">
+              <div class="value">{{ s.gamesAnalyzed }}</div>
+              <div class="label">Games</div>
+            </div>
+          </div>
+        }
+      } @else {
+        <div class="stats-grid">
+          @for (i of [1, 2, 3, 4]; track i) {
+            <div class="skeleton skeleton-stat"></div>
+          }
         </div>
       }
-      <div>
-        <h1>{{ p.gameName }} <span class="muted">#{{ p.tagLine }}</span></h1>
-        <a routerLink="/" class="link">New search</a>
-      </div>
-    </div>
 
-    @if (p.ranked; as r) {
-      <div class="rank-badge rank-with-emblem" [class]="tierClass(r.tier)">
-        <img class="rank-emblem" [src]="regaliaUrl(r.tier)" alt="" width="56" height="56" />
-        <div>
-          <div class="rank-name">{{ rankLabel(r) }}</div>
-          <div class="rank-lp">{{ r.leaguePoints }} LP</div>
-        </div>
-      </div>
-    } @else {
-      <div class="rank-badge rank-with-emblem">
-        <img class="rank-emblem" [src]="regaliaUrl(null)" alt="" width="56" height="56" />
-        <div>
-          <div class="rank-name">Unranked</div>
-          <div class="rank-lp">No ranked TFT data</div>
-        </div>
-      </div>
-    }
-  </section>
-
-  <div class="filters">
-    @for (m of modes; track m.value) {
-      <button
-        type="button"
-        class="filter"
-        [class.active]="mode() === m.value"
-        [disabled]="loadingMatches()"
-        (click)="setMode(m.value)"
-      >
-        {{ m.label }}
-      </button>
-    }
-  </div>
-
-  @if (stats(); as s) {
-    @if (s.gamesAnalyzed > 0) {
-      <section class="stats-grid">
-        <div class="stat">
-          <div class="value">{{ s.averagePlacement }}</div>
-          <div class="label">Average placement</div>
-        </div>
-        <div class="stat">
-          <div class="value">{{ s.top4Rate }}%</div>
-          <div class="label">Top 4 rate</div>
-        </div>
-        <div class="stat">
-          <div class="value">{{ s.winRate }}%</div>
-          <div class="label">1st place rate</div>
-        </div>
-        <div class="stat">
-          <div class="value">{{ s.gamesAnalyzed }}</div>
-          <div class="label">Games analyzed</div>
-        </div>
-      </section>
-    } @else if (matches().length > 0) {
-      <p class="muted">Double Up games are not included in the stats.</p>
-    }
-  }
-
-  <h2 class="section-title">Matches</h2>
-
-  @if (loadingMatches()) {
-    <div class="state">Loading games...</div>
-  } @else if (matches().length === 0) {
-    <div class="state">No games found for this mode.</div>
-  }
-
-  @for (m of matches(); track m.matchId) {
-    <a class="match-row" [routerLink]="['/match', m.matchId]" [queryParams]="{ puuid: p.puuid }">
-      <div class="placement" [class]="placementClass(m.player.placement)">#{{ m.player.placement }}</div>
-
-      <div class="match-meta">
-        <strong>{{ m.queue }}</strong>
-        <span>{{ timeAgo(m.gameDatetime) }}</span>
-        <span>Level {{ m.player.level }}</span>
-      </div>
-
-      <div class="match-body">
-        <div class="chips">
-          @for (t of m.player.traits; track t.name) {
-            <span class="trait-chip" [class]="'style-' + t.style">
-              @if (t.icon) {
-                <img [src]="'/tft/traits/' + t.icon" [alt]="t.name" width="20" height="20" />
+      @if (insights(); as ins) {
+        @if (ins.recentForm.length > 0) {
+          <section class="card">
+            <h3 class="card-title">Recent form</h3>
+            <div class="form-row">
+              @for (placement of ins.recentForm; track $index) {
+                <span class="form-chip" [class]="placementClass(placement)">{{ placement }}</span>
               }
-              {{ t.name }} {{ t.numUnits }}
-            </span>
-          }
-        </div>
-        <div class="units-row">
-          @for (u of m.player.units; track $index) {
-            <app-unit-tile [unit]="u" />
-          }
-        </div>
-      </div>
-    </a>
-  }
+            </div>
+          </section>
+        }
 
-  @if (hasMore() && !loadingMatches()) {
-    <div class="load-more">
-      <button type="button" class="filter" (click)="loadMore()">Load more games</button>
-    </div>
-  }
+        @if (hasGames()) {
+          <section class="card">
+            <h3 class="card-title">Placements</h3>
+            @for (row of distribution(); track row.place) {
+              <div class="dist-row">
+                <span class="dist-label">#{{ row.place }}</span>
+                <div class="dist-track">
+                  <div class="dist-fill" [class]="placementClass(row.place)" [style.width.%]="row.width"></div>
+                </div>
+                <span class="dist-value">{{ row.count }} · {{ row.percent }}%</span>
+              </div>
+            }
+          </section>
+        }
+      }
+    </aside>
+
+    <section class="main-column">
+      <div class="filters">
+        @for (m of modes; track m.value) {
+          <button
+            type="button"
+            class="filter"
+            [class.active]="mode() === m.value"
+            [disabled]="loadingMatches()"
+            (click)="setMode(m.value)"
+          >
+            {{ m.label }}
+          </button>
+        }
+      </div>
+
+      @if (stats(); as s) {
+        @if (s.gamesAnalyzed === 0 && matches().length > 0) {
+          <p class="muted">These games are not included in the stats (only Ranked, Normal and Hyper Roll count).</p>
+        }
+      }
+
+      @if (insights(); as ins) {
+        @if (trend(); as t) {
+          <section class="card">
+            <h3 class="card-title">Placement trend</h3>
+            <svg class="trend-chart" [attr.viewBox]="'0 0 ' + t.width + ' ' + t.height" role="img" aria-label="Placement trend">
+              <line class="trend-guide" x1="0" [attr.x2]="t.width" [attr.y1]="t.top4Y" [attr.y2]="t.top4Y" />
+              <line class="trend-avg" x1="0" [attr.x2]="t.width" [attr.y1]="t.averageY" [attr.y2]="t.averageY" />
+              <polyline class="trend-line" [attr.points]="t.line" />
+              @for (dot of t.dots; track $index) {
+                <circle [class]="dotClass(dot.placement)" [attr.cx]="dot.x" [attr.cy]="dot.y" r="4.5" />
+              }
+            </svg>
+            <p class="muted trend-caption">
+              Last {{ t.count }} games, oldest to newest. Higher is better. Dashed lines: top 4 cutoff and your average.
+            </p>
+          </section>
+        }
+
+        @if (ins.topUnits.length > 0 || ins.topTraits.length > 0) {
+          <div class="usage-grid">
+            <section class="card">
+              <h3 class="card-title">Most played units</h3>
+              @for (u of ins.topUnits; track u.name) {
+                <div class="usage-row">
+                  <div class="usage-icon" [class]="'cost-' + u.cost">
+                    @if (u.icon) {
+                      <img [src]="'/tft/champions/' + u.icon" [alt]="u.name" width="40" height="40" loading="lazy" />
+                    }
+                  </div>
+                  <div class="usage-name">{{ u.name }}</div>
+                  <div class="usage-stat"><strong>{{ u.games }}</strong><span>games</span></div>
+                  <div class="usage-stat"><strong>{{ u.averagePlacement }}</strong><span>avg</span></div>
+                  <div class="usage-stat"><strong>{{ u.top4Rate }}%</strong><span>top 4</span></div>
+                </div>
+              }
+            </section>
+
+            <section class="card">
+              <h3 class="card-title">Most played traits</h3>
+              @for (t of ins.topTraits; track t.name) {
+                <div class="usage-row">
+                  <div class="usage-icon trait">
+                    @if (t.icon) {
+                      <img [src]="'/tft/traits/' + t.icon" [alt]="t.name" width="24" height="24" loading="lazy" />
+                    }
+                  </div>
+                  <div class="usage-name">{{ t.name }}</div>
+                  <div class="usage-stat"><strong>{{ t.games }}</strong><span>games</span></div>
+                  <div class="usage-stat"><strong>{{ t.averagePlacement }}</strong><span>avg</span></div>
+                  <div class="usage-stat"><strong>{{ t.top4Rate }}%</strong><span>top 4</span></div>
+                </div>
+              }
+            </section>
+          </div>
+        }
+      }
+
+      <h2 class="section-title">Matches</h2>
+
+      <div class="match-list">
+        @if (loadingMatches()) {
+          @for (i of [1, 2, 3]; track i) {
+            <div class="skeleton skeleton-row"></div>
+          }
+        } @else if (matches().length === 0) {
+          <div class="state">No games found for this mode.</div>
+        }
+
+        @for (m of matches(); track m.matchId) {
+          <a
+            class="match-row"
+            [class]="stripeClass(m.player.placement)"
+            [routerLink]="['/match', m.matchId]"
+            [queryParams]="{ puuid: p.puuid }"
+          >
+            <div class="placement" [class]="placementClass(m.player.placement)">#{{ m.player.placement }}</div>
+
+            <div class="match-meta">
+              <strong>{{ m.queue }}</strong>
+              <span>{{ timeAgo(m.gameDatetime) }}</span>
+              <span>Level {{ m.player.level }}</span>
+            </div>
+
+            <div class="match-body">
+              <div class="chips">
+                @for (t of m.player.traits; track t.name) {
+                  <span class="trait-chip" [class]="'style-' + t.style">
+                    @if (t.icon) {
+                      <img [src]="'/tft/traits/' + t.icon" [alt]="t.name" width="20" height="20" />
+                    }
+                    {{ t.name }} {{ t.numUnits }}
+                  </span>
+                }
+              </div>
+              <div class="units-row">
+                @for (u of m.player.units; track $index) {
+                  <app-unit-tile [unit]="u" />
+                }
+              </div>
+            </div>
+          </a>
+        }
+      </div>
+
+      @if (hasMore() && !loadingMatches()) {
+        <div class="load-more">
+          <button type="button" class="filter" (click)="loadMore()">Load more games</button>
+        </div>
+      }
+    </section>
+  </div>
 }

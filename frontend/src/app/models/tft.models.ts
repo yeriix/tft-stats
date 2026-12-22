@@ -11,18 +11,10 @@ export interface Stats {
   winRate: number;
 }
 
-export interface SpriteRef {
-  sprite: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
 export interface Item {
   id: string;
   name: string;
-  icon: SpriteRef | null;
+  icon: string | null;
 }
 
 export interface Trait {
@@ -37,15 +29,13 @@ export interface Unit {
   name: string;
   cost: number;
   tier: number;
-  icon: SpriteRef | null;
+  icon: string | null;
   items: Item[];
 }
 
 export interface Participant {
   placement: number;
   level: number;
-  goldLeft: number;
-  lastRound: number;
   you: boolean;
   gameName: string | null;
   tagLine: string | null;
@@ -69,8 +59,26 @@ export interface PlayerProfile {
   summonerLevel: number;
 }
 
+export interface Usage {
+  name: string;
+  icon: string | null;
+  cost: number;
+  games: number;
+  averagePlacement: number;
+  top4Rate: number;
+}
+
+export interface Insights {
+  distribution: number[];
+  recentForm: number[];
+  trend: number[];
+  topUnits: Usage[];
+  topTraits: Usage[];
+}
+
 export interface MatchPage {
   stats: Stats;
+  insights: Insights;
   matches: MatchSummary[];
   hasMore: boolean;
 }

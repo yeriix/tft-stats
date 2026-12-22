@@ -1,12 +1,37 @@
 @if (unit(); as u) {
   <div class="unit-tile">
     <div class="unit-stars" [class]="'stars-' + u.tier">{{ stars(u.tier) }}</div>
-    <div class="unit-icon" [class]="'cost-' + u.cost">
-      <app-sprite [icon]="u.icon" [size]="48" [label]="u.name" />
+    <div class="unit-icon" [class]="'cost-' + u.cost" [title]="u.name">
+      @if (u.icon && !imageFailed()) {
+        <img
+          class="champion-img"
+          [src]="'/tft/champions/' + u.icon"
+          [alt]="u.name"
+          width="56"
+          height="56"
+          loading="lazy"
+          decoding="async"
+          (error)="imageFailed.set(true)"
+        />
+      } @else {
+        <span class="champion-missing">?</span>
+      }
     </div>
-    <div class="unit-items">
+          <div class="unit-items">
       @for (item of u.items; track $index) {
-        <app-sprite [icon]="item.icon" [size]="16" [label]="item.name" />
+        @if (item.icon) {
+          <img
+            class="item-img"
+            [src]="'/tft/items/' + item.icon"
+            [alt]="item.name"
+            [title]="item.name"
+            width="20"
+            height="20"
+            loading="lazy"
+          />
+        } @else {
+          <span class="item-missing" [title]="item.name">?</span>
+        }
       }
     </div>
   </div>

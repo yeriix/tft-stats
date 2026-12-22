@@ -1,0 +1,16 @@
+<form class="search-box" [class.compact]="compact()" (ngSubmit)="search()">
+  <div class="search-field">
+    <input
+      name="riotId"
+      [(ngModel)]="riotId"
+      placeholder="Riot ID (e.g. Name#EUW)"
+      autocomplete="off"
+      spellcheck="false"
+      aria-label="Riot ID"
+    />
+    <button type="submit" [disabled]="!riotId.trim()">Search</button>
+  </div>
+  @if (error()) {
+    <p class="search-error">{{ error() }}</p>
+  }
+</form>

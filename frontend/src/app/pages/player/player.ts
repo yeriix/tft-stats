@@ -1,10 +1,20 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { UnitTile } from '../../components/unit-tile/unit-tile';
-import { GameMode, MatchSummary, PlayerProfile, Stats } from '../../models/tft.models';
+import { GameMode, Insights, MatchSummary, PlayerProfile, Stats } from '../../models/tft.models';
 import { TftService } from '../../services/tft.services';
-import { placementClass, rankLabel, regaliaUrl, tierClass, timeAgo } from '../../utils/format';
+import { Title } from '@angular/platform-browser';
+import { RecentSearchesService } from '../../services/recent-searches.service';
+import {
+  dotClass,
+  placementClass,
+  rankLabel,
+  regaliaUrl,
+  stripeClass,
+  tierClass,
+  timeAgo,
+} from '../../utils/format';
 
 @Component({
   selector: 'app-player',
@@ -15,6 +25,8 @@ import { placementClass, rankLabel, regaliaUrl, tierClass, timeAgo } from '../..
 export class Player {
   private route = inject(ActivatedRoute);
   private tftService = inject(TftService);
+  private title = inject(Title);
+  private recent = inject(RecentSearchesService);
 
   readonly modes: { value: GameMode; label: string }[] = [
     { value: 'all', label: 'All' },
@@ -26,6 +38,7 @@ export class Player {
 
   profile = signal<PlayerProfile | null>(null);
   stats = signal<Stats | null>(null);
+  insights = signal<Insights | null>(null);
   matches = signal<MatchSummary[]>([]);
   hasMore = signal(false);
   mode = signal<GameMode>('all');
@@ -36,10 +49,53 @@ export class Player {
   loadingMatches = signal(false);
   error = signal('');
 
+  /** One row per placement (1st to 8th) with the bar width and percentage. */
+  readonly distribution = computed(() => {
+    const insights = this.insights();
+    if (!insights) return [];
+    const max = Math.max(...insights.distribution, 1);
+    const total = insights.distribution.reduce((sum, count) => sum + count, 0);
+    return insights.distribution.map((count, index) => ({
+      place: index + 1,
+      count,
+      width: (count / max) * 100,
+      percent: total > 0 ? Math.round((count / total) * 1000) / 10 : 0,
+    }));
+  });
+
+  readonly hasGames = computed(() => this.distribution().some((row) => row.count > 0));
+
+  /** Coordinates of the placement trend chart (1st place at the top). */
+  readonly trend = computed(() => {
+    const values = this.insights()?.trend ?? [];
+    if (values.length < 2) return null;
+
+    const width = 600;
+    const height = 150;
+    const padX = 16;
+    const padY = 16;
+    const step = (width - padX * 2) / (values.length - 1);
+    const y = (placement: number) => padY + ((placement - 1) / 7) * (height - padY * 2);
+    const dots = values.map((placement, index) => ({ x: padX + index * step, y: y(placement), placement }));
+    const average = values.reduce((sum, placement) => sum + placement, 0) / values.length;
+
+    return {
+      width,
+      height,
+      count: values.length,
+      line: dots.map((dot) => `${dot.x},${dot.y}`).join(' '),
+      dots,
+      top4Y: y(4.5),
+      averageY: y(average),
+    };
+  });
+
   readonly rankLabel = rankLabel;
   readonly tierClass = tierClass;
   readonly regaliaUrl = regaliaUrl;
   readonly placementClass = placementClass;
+  readonly dotClass = dotClass;
+  readonly stripeClass = stripeClass;
   readonly timeAgo = timeAgo;
 
   constructor() {
@@ -66,6 +122,7 @@ export class Player {
     this.error.set('');
     this.profile.set(null);
     this.stats.set(null);
+    this.insights.set(null);
     this.matches.set([]);
     this.hasMore.set(false);
     this.mode.set('all');
@@ -73,9 +130,17 @@ export class Player {
     this.iconFailed.set(false);
 
     this.tftService.getProfile(gameName, tagLine).subscribe({
-      next: (profile) => {
+        next: (profile) => {
         this.profile.set(profile);
         this.loading.set(false);
+        this.title.setTitle(`${profile.gameName}#${profile.tagLine} - TFT Stats`);
+        this.recent.add({
+          gameName: profile.gameName,
+          tagLine: profile.tagLine,
+          profileIconUrl: profile.profileIconUrl,
+          tier: profile.ranked?.tier ?? null,
+          division: profile.ranked?.division ?? null,
+        });
         this.loadMatches();
       },
       error: (err) => {
@@ -95,6 +160,7 @@ export class Player {
     this.tftService.getMatches(profile.puuid, this.mode(), this.page()).subscribe({
       next: (result) => {
         this.stats.set(result.stats);
+        this.insights.set(result.insights);
         this.matches.set(result.matches);
         this.hasMore.set(result.hasMore);
         this.loadingMatches.set(false);
