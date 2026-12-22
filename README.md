@@ -6,13 +6,16 @@ Stats platform for Teamfight Tactics built on the official Riot Games API.
 ![Match detail](docs/match.png)
 
 ## Features
-- Search any player by Riot ID
+- Search any player by Riot ID, with recent searches on the home page
 - Summoner icon, ranked emblem, tier, division and LP
 - Average placement, top 4 rate and 1st place rate
+- Placement distribution, recent form, placement trend and most played units and traits
 - Match history with game mode filter (Ranked, Normal, Hyper Roll, Double Up) and "load more"
 - Match detail with the full lobby: champion icons, star levels, items and traits
 - Click any player in a match to open their profile
-- Matches are stored in MySQL, so repeated searches do not use the Riot API
+- Responsive dark interface for desktop and mobile
+- Matches are stored in MySQL, so repeated searches reuse stored games and use far fewer Riot API requests
+- Icons and static data for the current and previous TFT set
 
 ## Stack
 - Backend: Java, Spring Boot, Spring Data JPA, Flyway
