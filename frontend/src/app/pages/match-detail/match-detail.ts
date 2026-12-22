@@ -1,12 +1,12 @@
 import { Location } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { combineLatest } from 'rxjs';
 import { UnitTile } from '../../components/unit-tile/unit-tile';
 import { MatchDetailResponse } from '../../models/tft.models';
 import { TftService } from '../../services/tft.services';
-import { formatDate, formatDuration, placementClass } from '../../utils/format';
+import { formatDate, formatDuration, placementClass, stripeClass, timeAgo } from '../../utils/format';
 
 @Component({
   selector: 'app-match-detail',
@@ -23,9 +23,14 @@ export class MatchDetail {
   loading = signal(true);
   error = signal('');
 
+  /** The searched player, when the match was opened from a profile. */
+  readonly me = computed(() => this.match()?.participants.find((p) => p.you) ?? null);
+
   readonly placementClass = placementClass;
+  readonly stripeClass = stripeClass;
   readonly formatDate = formatDate;
   readonly formatDuration = formatDuration;
+  readonly timeAgo = timeAgo;
 
   constructor() {
     combineLatest([this.route.paramMap, this.route.queryParamMap])
@@ -37,6 +42,10 @@ export class MatchDetail {
 
   goBack() {
     this.location.back();
+  }
+
+  scrollToYou() {
+    document.getElementById('you-row')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   private load(matchId: string, puuid: string) {
